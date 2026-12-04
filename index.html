@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#98c0fb">
+<title>OPL · Discover your BMR</title>
+<style>
+@font-face{font-family:"Stack Sans Text";src:url("fonts/StackSansText-VariableFont_wght.ttf") format("truetype");font-weight:200 700;font-display:block}
+@font-face{font-family:"Geist";src:url("fonts/Geist-Variable.ttf") format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Manrope";src:url("fonts/Manrope-Variable.ttf") format("truetype");font-weight:200 800;font-display:block}
+@font-face{font-family:"Inter";src:url("fonts/Inter-VariableFont.ttf") format("truetype");font-weight:100 900;font-display:block}
+
+:root{
+  --ink:#0f1517; --ink-2:#53504c; --ink-3:#5c6466; --navy:#164098;
+  --sky:linear-gradient(180deg,#98c0fb 0%,#e6f0ff 31.55%,#fff 64%);
+  --btn:linear-gradient(180deg,#263a59 0%,#10151e 100%);
+  --ai-text:linear-gradient(126.16deg,#1da290 0%,#1c55c2 91.265%);
+  --card-shadow:0 2px 2px rgba(12,20,22,.05),0 6px 20px rgba(12,20,22,.05);
+  --out:cubic-bezier(.16,1,.3,1);
+  --glide:cubic-bezier(.65,0,.25,1);
+  --stack:"Stack Sans Text",system-ui,sans-serif;
+  --geist:"Geist",system-ui,sans-serif;
+  --manrope:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#e9ecf0;color:var(--ink);font-family:var(--manrope);-webkit-font-smoothing:antialiased;overflow:hidden;
+  display:flex;align-items:center;justify-content:center}
+::selection{background:#cfe0fb;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{display:block;user-select:none;-webkit-user-drag:none}
+:focus-visible{outline:2px solid #1c55c2;outline-offset:2px}
+p{word-break:break-word}
+
+/* ───────── Stage & device ───────── */
+.stage{position:relative;width:390px;height:844px;flex:none;transform-origin:center center}
+.phone{position:absolute;inset:0;overflow:hidden;background:#fff;border-radius:44px;
+  box-shadow:0 0 0 1px rgba(15,21,23,.06),0 30px 80px -20px rgba(15,21,23,.28),0 10px 30px -10px rgba(15,21,23,.12);isolation:isolate}
+@media (max-width:500px){body{background:#fff}.phone{border-radius:0;box-shadow:none}}
+.toolbar{position:fixed;left:20px;bottom:20px;display:flex;gap:8px;z-index:10}
+.toolbar button{font:500 12px/1 var(--geist);color:var(--ink);background:#fff;border:1px solid #dfe3e8;border-radius:999px;padding:9px 14px;
+  box-shadow:0 1px 2px rgba(12,20,22,.04);transition:background .15s}
+.toolbar button:hover{background:#f6f8fb}
+.toolbar kbd{font:500 10px var(--geist);color:#5c6466;margin-left:6px}
+@media (max-width:900px){.toolbar{display:none}}
+
+.screen{position:absolute;inset:0}
+.abs{position:absolute}
+
+/* Shared sky world */
+.sky{position:absolute;left:0;top:0;width:390px;background:var(--sky);transform-origin:top center}
+.cloud{position:absolute;mix-blend-mode:hard-light;pointer-events:none}
+.cloud img{width:100%;height:100%;object-fit:cover}
+.cloud.c1{left:-99px;top:136px;width:292px;height:126px;animation:drift1 26s ease-in-out infinite}
+.cloud.c2{left:226px;top:47px;width:460px;height:198px;animation:drift2 32s ease-in-out infinite}
+@keyframes drift1{50%{transform:translateX(14px)}}
+@keyframes drift2{50%{transform:translateX(-18px)}}
+
+.status{position:absolute;left:0;top:0;width:390px;height:47px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:5}
+.home .status{transition:background-color .2s}
+.home .status.solid{background:linear-gradient(180deg,#fff 75%,rgba(255,255,255,0))}
+.status time{font:500 16px/normal "Inter",system-ui;color:#002b31}
+.status .icons{display:flex;gap:6px;align-items:center}
+
+/* Primary button */
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px 0 28px;border-radius:9999px;
+  background:var(--btn);color:#fff;font:500 14px/1.4 var(--manrope);white-space:nowrap;overflow:hidden;
+  box-shadow:0 8px 9px rgba(12,20,22,.22),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .14s var(--out),box-shadow .14s}
+.btn.sm{height:37px;box-shadow:0 8px 18px -6px rgba(12,20,22,.22),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn img{width:16px;height:16px;transition:transform .2s var(--out)}
+.btn:active,.press:active{transform:scale(.97)}
+.btn:hover img{transform:translateX(2px)}
+.btn .sheen{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+.btn.shine .sheen{animation:sheen 1.1s .5s var(--glide)}
+@keyframes sheen{to{transform:translateX(120%)}}
+.press{transition:transform .14s var(--out),background .15s}
+.ghost{background:#fff;border:1px solid #eceae5;border-radius:999px;font:600 13px/normal var(--manrope);color:#14181b;display:flex;align-items:center;justify-content:center}
+
+/* ───────── INTRO ───────── */
+.intro .sky{height:560px}
+.progress{position:absolute;left:20px;top:58px;width:350px;height:3px;display:flex;gap:6px;z-index:4}
+.progress span{flex:1;height:3px;border-radius:2px;background:rgba(15,21,23,.14);overflow:hidden}
+.progress span i{display:block;height:100%;background:#0f1517;border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .5s var(--out)}
+.progress span.on i{transform:scaleX(1)}
+.skip{position:absolute;right:8px;top:66px;padding:10px 12px;font:500 13px/normal var(--geist);color:#53504c;z-index:4;transition:opacity .3s}
+.skip.gone{opacity:0;pointer-events:none}
+.intro .cta{position:absolute;left:20px;top:764px;width:350px;z-index:4}
+.cta .label{display:inline-block;transition:opacity .18s,transform .18s}
+.cta .label.swap{opacity:0;transform:translateY(4px)}
+
+.slide{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .38s var(--out),transform .5s var(--out),visibility 0s .5s;transform:translateX(28px)}
+.slide.past{transform:translateX(-28px)}
+.slide.active{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .45s .08s var(--out),transform .6s .08s var(--out),visibility 0s}
+.copy{position:absolute;left:28px;top:520px;width:334px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.copy .eyebrow{font:500 13px/normal var(--geist);color:var(--navy)}
+.copy h1{font:400 26px/32px var(--stack);color:var(--ink)}
+.copy p{font:400 15px/22px var(--geist);color:var(--ink-2)}
+
+/* slide 1 · badge */
+.v-badge{position:absolute;left:75px;top:189px;width:240px;height:232px}
+.badge{position:absolute}
+.badge .crop{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.badge .crop img{position:absolute;height:123.6%;width:115.33%;left:-7.3%;top:-12.86%;max-width:none}
+.badge .shine{position:absolute;height:123.6%;width:115.33%;left:-7.3%;top:-12.86%;
+  -webkit-mask:url("assets/badge.png") center/100% 100% no-repeat;mask:url("assets/badge.png") center/100% 100% no-repeat;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 60%) no-repeat;background-size:250% 100%;background-position:130% 0;mix-blend-mode:soft-light}
+.badge.shining .shine{animation:shine 1.4s var(--glide)}
+@keyframes shine{from{background-position:130% 0}to{background-position:-30% 0}}
+.v-badge .badge{left:29.32px;top:0;width:180.72px;height:186px;animation:float 4.8s ease-in-out infinite}
+.v-badge .badge .word{position:absolute;left:54.18px;top:79px;width:73px;font:400 34px/27.9px var(--stack);letter-spacing:-.34px;color:#fff}
+@keyframes float{50%{transform:translateY(-5px)}}
+.chip{position:absolute;left:49px;top:200px;background:#fff;border-radius:999px;padding:7px 14px;font:500 13px/normal var(--manrope);color:var(--ink);white-space:nowrap;box-shadow:var(--card-shadow)}
+.active .v-badge .badge-in{animation:badgeIn .9s var(--out) both}
+.active .v-badge .chip{animation:rise .7s .25s var(--out) both}
+@keyframes badgeIn{from{opacity:0;transform:scale(.82) rotate(-8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* slide 2 · scale */
+.card{background:#fff;border-radius:20px;box-shadow:var(--card-shadow)}
+.v-scale{position:absolute;left:28px;top:213px;width:334px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.v-scale .top{display:flex;justify-content:space-between;align-items:center}
+.v-scale .top span:first-child{font:500 13px/normal var(--manrope);color:#53504c}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font:500 12px/normal var(--manrope);white-space:nowrap}
+.zones{display:flex;gap:6px}
+.zone{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.zone .nums{display:flex;gap:4px;width:100%}
+.tile{flex:1;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:400 15px/normal var(--stack);min-width:0}
+.zone .lbl{font:500 12px/normal var(--manrope);white-space:nowrap}
+.z1 .tile{background:#e3f3e9;color:#1b8047}.z1 .tile.best{background:#2c8a47;color:#fff}
+.z2 .tile{background:#fcefd8;color:#a8650a}
+.z3 .tile{background:#fbe4dd;color:#b5432a}
+.dir{display:flex;align-items:center;gap:10px;font:500 12px/normal var(--manrope);white-space:nowrap}
+.dir i{flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,#5fbf85,#ebc15a 50%,#e2775b);transform-origin:left}
+.active .v-scale{animation:rise .6s var(--out) both}
+.active .tile{animation:tileIn .5s var(--out) both;animation-delay:calc(.2s + var(--i) * 35ms)}
+@keyframes tileIn{from{opacity:0;transform:translateY(8px) scale(.9)}}
+.tile.hop{animation:hop .34s var(--out) both !important}
+@keyframes hop{40%{transform:translateY(-4px)}}
+.tile.best.ring{animation:ring 1.2s var(--out) both !important}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(44,138,71,.45);transform:scale(1.08)}100%{box-shadow:0 0 0 10px rgba(44,138,71,0);transform:none}}
+.active .dir i{animation:draw .9s .75s var(--out) both}
+@keyframes draw{from{transform:scaleX(0)}}
+
+/* slide 3 · benefits */
+.v-benefits{position:absolute;left:28px;top:178px;width:334px;padding:6px 18px}
+.benefit{display:flex;align-items:center;gap:14px;padding:14px 0}
+.benefit + .rule{height:1px;background:#eef0f3}
+.art{width:52px;height:52px;border-radius:14px;background:#f3f7fd;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.benefit .t b{display:block;font:600 15px/normal var(--manrope);color:var(--ink)}
+.benefit .t span{display:block;margin-top:2px;font:400 13px/18px var(--geist);color:#53504c}
+.active .v-benefits{animation:rise .6s var(--out) both}
+.active .benefit{animation:rowIn .6s var(--out) both;animation-delay:calc(.15s + var(--i) * 90ms)}
+.active .benefit .art > *{animation:artIn .6s var(--out) both;animation-delay:calc(.3s + var(--i) * 90ms)}
+@keyframes rowIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes artIn{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
+
+/* logo avatars (shared) */
+.logo{position:relative;border-radius:999px;overflow:hidden;flex:none;background:#f1f5f9}
+.logo img{position:absolute;max-width:none}
+.logo .cover{inset:0;width:100%;height:100%;object-fit:cover}
+.logo .la{left:-8.11%;top:-7.76%;width:120.66%;height:120.66%}
+.logo .lm{left:11.27%;top:13.1%;width:77.46%;height:77.46%}
+.logo .lc{left:-86.72%;top:-55.28%;width:270.83%;height:202.08%}
+.logo .lc2{left:-85.42%;top:-51.04%;width:270.83%;height:202.08%}
+.logo .ln{left:-8.99%;top:-6.77%;width:115.95%;height:115.95%}
+.logo::after{content:"";position:absolute;inset:0;border-radius:inherit;border:var(--bw,1px) solid var(--bc,#e5e5e5);pointer-events:none}
+.logo.ring{--bc:#fff}
+
+/* slide 4 · sources */
+.v-sources{position:absolute;left:28px;top:181px;width:334px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.v-sources > span{font:500 13px/normal var(--manrope);color:#53504c}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.source{background:#fff;border-radius:16px;box-shadow:var(--card-shadow);padding:16px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.source .ic{width:40px;height:40px;border-radius:999px;background:#eef4fd;display:flex;align-items:center;justify-content:center}
+.source .ic img{width:20px;height:20px}
+.source b{font:600 14px/19px var(--manrope);color:var(--ink)}
+.active .v-sources > span{animation:rise .5s var(--out) both}
+.active .source{animation:rowIn .6s var(--out) both;animation-delay:calc(.12s + var(--i) * 80ms)}
+.active .source .ic{animation:artIn .55s var(--out) both;animation-delay:calc(.3s + var(--i) * 80ms)}
+
+.intro{transition:opacity .5s var(--out)}
+.intro.leaving .slide.active,.intro.leaving .cta,.intro.leaving .progress,.intro.leaving .skip{opacity:0;transform:scale(.98);filter:blur(4px);transition:opacity .32s,transform .4s var(--out),filter .32s}
+.intro.leaving{opacity:0;transition:opacity .45s .2s}
+.intro.gone{display:none}
+
+/* ───────── HOME ───────── */
+.home{z-index:1}
+.home.gone{display:none}
+.scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.scroller::-webkit-scrollbar{display:none}
+.home.is-reveal .scroller{overflow:hidden}
+.content{position:relative;width:390px;height:2445px}
+.home .sky{height:411px;transition:transform .95s var(--glide)}
+.home.is-reveal .sky{transform:scaleY(2.054)}
+
+.header{position:absolute;left:0;top:47px;width:390px;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px 20px}
+.header h2{font:400 20px/1.3 var(--stack);letter-spacing:-.2px;color:var(--ink)}
+.header .actions{display:flex;gap:10px;align-items:center}
+.icon-btn{width:44px;height:44px;border-radius:22px;background:#fff;border:1px solid #e3e6ea;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 1px rgba(12,20,22,.03),0 4px 6px rgba(12,20,22,.05)}
+.icon-btn img{width:20px;height:20px}
+.avatar{position:relative;width:36px;height:36px;border-radius:18px;background:#1e1e1e;border:2px solid #fff;overflow:hidden;
+  box-shadow:0 1px 2px rgba(12,20,22,.04),0 2px 8px rgba(12,20,22,.05)}
+.avatar .a1{position:absolute;left:-5px;top:0;width:60px;height:40px;object-fit:cover}
+.avatar .a2{position:absolute;left:-1px;top:calc(50% - 8.5px);transform:translateY(-50%);width:47px;height:59px;overflow:hidden}
+.avatar .a2 img{position:absolute;left:0;top:.12%;width:100%;height:99.88%}
+
+/* hero */
+.hero-badge{position:absolute;left:137px;top:131px;width:117px;height:120px;z-index:3;transform-origin:center;transition:transform .95s var(--glide)}
+.home.is-reveal .hero-badge{transform:translate(-.5px,179px) scale(2.1)}
+.hero-badge .badge{inset:0;cursor:pointer}
+.hero-badge .num{position:absolute;left:39px;top:26px;width:39px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-family:var(--stack);pointer-events:none}
+.hero-badge .num b{display:block;font-weight:400;font-size:38px;line-height:38px;letter-spacing:-.38px;text-align:center;width:100%;font-variant-numeric:tabular-nums}
+.hero-badge .num span{font-size:18px;line-height:18px;letter-spacing:-.18px}
+.num b.tick{animation:tick .2s var(--out)}
+@keyframes tick{from{transform:translateY(40%);opacity:.15}}
+.badge-body{position:absolute;inset:0}
+.badge-body.pre{opacity:0}
+.badge-body.enter{animation:badgeEnter .8s var(--out) both}
+@keyframes badgeEnter{from{opacity:0;transform:scale(.45) rotate(-14deg)}}
+.badge-body.stamp{animation:stamp .55s var(--out)}
+@keyframes stamp{0%{transform:scale(1)}30%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* monochrome → colour fill */
+@property --p{syntax:"<percentage>";inherits:false;initial-value:140%}
+.hero-badge .crop.mono{opacity:.5}
+.hero-badge .crop.mono img{filter:grayscale(1) brightness(1.18) contrast(.75)}
+.hero-badge .crop.color{--p:140%;
+  -webkit-mask:linear-gradient(0deg,#000 0%,#000 var(--p),transparent calc(var(--p) + 34%));
+          mask:linear-gradient(0deg,#000 0%,#000 var(--p),transparent calc(var(--p) + 34%));
+  transition:--p .32s var(--out)}
+.hero-badge .crop.color.settle{transition:--p .7s var(--out)}
+.hero-badge .badge.shining .shine{animation-duration:1.1s}
+
+.hero-msg{position:absolute;left:20px;top:228px;width:350px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:3;transform-origin:top center;transition:transform .95s var(--glide)}
+.home.is-reveal .hero-msg{transform:translateY(302px) scale(1.3)}
+.hero-msg .pill{background:#e1f3f1;color:#2c8a47}
+.hero-msg h3{width:224px;font:400 18px/30px var(--stack);text-align:center;color:var(--ink)}
+.hero-msg .pre{opacity:0}
+.hero-msg .pill.enter{animation:pop .6s var(--out) both}
+.hero-msg h3.enter{animation:rise .7s .12s var(--out) both}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+
+.caption{position:absolute;left:0;top:530px;width:390px;text-align:center;font:500 13px/normal var(--manrope);color:#53504c;z-index:3;opacity:0;transition:opacity .25s}
+.caption.on{opacity:1}
+.caption span{display:inline-block;transition:opacity .2s,transform .2s}
+.caption span.swap{opacity:0;transform:translateY(5px)}
+.hint{position:absolute;left:0;top:772px;width:390px;text-align:center;font:500 13px/normal var(--manrope);color:#5c6466;z-index:6;opacity:0;transition:opacity .4s;pointer-events:none}
+.hint.on{opacity:1}
+
+.confetti-s{position:absolute;border-radius:1.5px;z-index:2;transition:opacity .3s,transform .6s var(--out);transition-delay:calc(.75s + var(--i) * 45ms)}
+.home.is-reveal .confetti-s{opacity:0;transform:scale(0) rotate(0deg) !important;transition-delay:0s}
+
+.track{position:absolute;left:33px;top:302px;width:324px;height:118.69px;z-index:2}
+.track > img{position:absolute;left:0;top:.73%;width:100%;height:99.27%}
+.track .kick{position:absolute;left:14px;top:28px;font:500 12px/normal var(--manrope);color:#6b6862;white-space:nowrap}
+.track .row{position:absolute;left:12.96px;top:56.06px;width:291.6px;display:flex;align-items:center;gap:8.33px}
+.track .row .dot{width:32px;height:32px;border-radius:666px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.track .row .dot img{width:16px;height:16px}
+.track .row span{font:500 14px/normal var(--manrope);color:#14181b}
+.home .score-btn{position:absolute;left:20px;top:401px;width:350px;z-index:3}
+
+/* reveal choreography for the rest of the page */
+.rv{transition:opacity .55s var(--out),transform .8s var(--out);transition-delay:var(--d,0s)}
+.home.is-reveal .rv{opacity:0;transform:translateY(28px);transition-delay:0s;pointer-events:none}
+.home.is-reveal .rv.from-top{transform:translateY(-16px)}
+.instant,.instant *{transition:none !important;animation:none !important}
+
+/* sections */
+.h-sec{font:400 20px/1.3 var(--stack);color:var(--ink)}
+.rail{position:absolute;left:0;width:390px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;padding-left:20px}
+.rail::-webkit-scrollbar{display:none}
+.rail > *{scroll-snap-align:start;flex:none}
+.rail::after{content:"";flex:none;width:6px}
+
+.glance-rail{top:555px;padding-top:30px;padding-bottom:8px;gap:14px}
+.gcard{position:relative;width:280px;height:247px;background:#fff;border:1px solid #e7e5e4;border-radius:16px}
+.gcard .well{position:absolute;left:3px;top:3px;width:272px;height:121px;background:#f7f7f7;border-radius:13px}
+.gcard .tagwrap{position:absolute;left:19px;top:3px;width:256px;display:flex;flex-direction:column;align-items:flex-end}
+.gcard .tagwrap .tg{display:flex;align-items:flex-start}
+.gcard .notch{width:6px;height:5px}
+.gcard .tag{background:#fff;display:flex;align-items:center;gap:4px;padding:4px 8px 6px;border-radius:0 13px 0 13px;font-size:12px;white-space:nowrap}
+.gcard .tag img{width:16px;height:16px}
+.gcard .val{position:absolute;left:19px;top:61px;display:flex;flex-direction:column;gap:6px}
+.figure{font:400 20px/1.2 var(--stack);letter-spacing:-.2px;color:var(--ink);white-space:nowrap}
+.sub{font:500 12px/1.4 var(--manrope);color:var(--ink-3)}
+.delta{border-radius:999px;padding:3px 8px;font-size:11px;line-height:normal;font-weight:500}
+.ai-text{background:var(--ai-text);-webkit-background-clip:text;background-clip:text;color:transparent;font:500 12px/1.5 var(--manrope)}
+.gcard .insight{position:absolute;left:19px;top:140px;width:240px}
+.gcard .ghost{position:absolute;left:50%;transform:translateX(-50%);top:188px;width:240px;padding:9px 14px}
+.gcard .ghost:active{transform:translateX(-50%) scale(.97)}
+
+.todos{position:absolute;left:20px;top:888px;width:350px}
+.todos .lead{margin-top:8px;font:400 20px/1.3 var(--stack);color:var(--ink)}
+.stack{position:relative;width:350px;height:152px;margin-top:14px}
+.tcard{position:absolute;background:#fff;border:1px solid #e7e5e4;border-radius:16px;height:132px;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(12,20,22,.03),0 6px 20px rgba(12,20,22,.05)}
+.tcard.b2{left:20px;top:20px;width:310px;opacity:.55}
+.tcard.b1{left:10px;top:14px;width:330px;opacity:.85}
+.tcard .top{display:flex;justify-content:space-between;align-items:center}
+.date{width:44px;height:44px;border-radius:12px;background:#f1efea;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;white-space:nowrap}
+.date b{font:600 15px/17px var(--geist);color:#14181b}
+.date span{font:500 10px/normal var(--geist);color:#6b6862}
+.due{background:#f1efea;border-radius:999px;padding:4px 10px;font:500 12px/normal var(--geist);color:#14181b;white-space:nowrap}
+.tcard .tt b{display:block;font:500 20px/24px var(--stack);color:var(--ink)}
+.tcard .tt span{display:block;margin-top:4px;font:400 13px/normal var(--geist);color:#6b6862}
+.tfront{position:absolute;left:0;top:0;width:350px;height:140px;border-radius:16px;border:1px solid #f3d9c9;background:linear-gradient(180deg,#fdf1e9,#fff);
+  box-shadow:0 1px 1px rgba(12,20,22,.03),0 6px 10px rgba(12,20,22,.05)}
+.tfront .row{position:absolute;left:19px;top:19px;width:310px;display:flex;align-items:center;gap:8px}
+.tfront .date{background:#fbede3}.tfront .date b,.tfront .date span{color:#b5501a}
+.tfront .tt b{display:block;font:500 20px/24px var(--stack);color:var(--ink)}
+.tfront .tt span{display:block;margin-top:4px;font:500 12px/1.5 var(--manrope);color:var(--ink-3);white-space:nowrap}
+.tfront .due{position:absolute;left:237px;top:-13px;background:#b5501a;color:#fdf2eb}
+.tfront .acts{position:absolute;left:19px;top:81px;width:310px;display:flex;gap:8px;align-items:center}
+.tfront .acts .btn{width:240px;flex:none;font:500 14px/20px var(--geist)}
+.tfront .acts .ghost{flex:1;height:38px;font:500 12px/normal var(--geist)}
+.viewall{display:block;margin:8px auto 0;font:500 12px/16px var(--manrope);color:var(--ink);padding:0 8px}
+
+.finance{position:absolute;left:0;top:1238px;width:390px}
+.finance .hill-art{position:relative;height:110px}
+.finance .hill-art .b{position:absolute;left:140px;top:0;width:110px;height:88px;z-index:2;object-fit:cover}
+.finance .hill-art .h{position:absolute;left:0;top:68px;width:390px;height:42px}
+.finance .wash{height:354px;background:linear-gradient(180deg,#eef6f1,#fff)}
+.finance .wash h4{text-align:center;font:400 20px/1.3 var(--stack);color:var(--ink)}
+.fin-rail{top:1386px;padding-top:4px;padding-bottom:16px;gap:17px}
+.fcard{position:relative;width:280px;height:292px;background:#fff;border:1px solid #e7e5e4;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(12,20,22,.03),0 6px 20px rgba(12,20,22,.05)}
+.fcard .kind{position:absolute;left:19px;top:19px;display:flex;align-items:center;gap:4px;background:#f6f8fb;border-radius:999px;padding:4px 10px;font:500 12px/normal var(--geist);color:var(--ink)}
+.fcard .kind img{width:16px;height:16px}
+.fcard .amt{position:absolute;left:19px;top:57px;width:188px;display:flex;flex-direction:column;gap:6px}
+.fcard .hr{position:absolute;left:19px;top:122px;width:240px;height:1px;background:#eceae5}
+.fcard .logos{position:absolute;left:19px;top:140px;display:flex;align-items:center;gap:6px}
+.fcard .logos .st{display:flex}
+.fcard .logos .logo{width:32px;height:32px;margin-right:-8px}
+.fcard .logos .st .logo:last-child{margin-right:0}
+.fcard .logos em{font:500 12px/normal var(--geist);font-style:normal;color:var(--ink)}
+.fcard .proof{position:absolute;left:19px;top:186px;width:240px;font:500 12px/16px var(--manrope);color:var(--ink-3)}
+.fcard .btn{position:absolute;left:19px;top:234px;width:240px;font:500 14px/20px var(--geist)}
+
+.network{position:absolute;left:20px;top:1758px;width:350px}
+.network .lbl{font:500 12px/1.5 var(--geist);color:var(--navy)}
+.network h4{margin-top:8px;font:400 20px/1.3 var(--stack);color:var(--ink)}
+.network .peers{margin-top:12px;display:flex;align-items:center;gap:6px}
+.network .peers .st{display:flex}
+.network .peers .logo{width:32px;height:32px;margin-right:-12px;background:#fff}
+.network .peers .st .logo:last-child{margin-right:0}
+.network .peers p{font:400 14px/normal var(--geist);color:#53504c;white-space:nowrap}
+.net-rail{top:1896px;padding-top:4px;padding-bottom:10px;gap:14px}
+.ncard{position:relative;width:280px;height:376px;background:#fff;border:1px solid #e5e5e5;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ncard .well{position:absolute;left:3px;top:3px;width:272px;height:74px;background:#f9f9f9;border-radius:13px}
+.ncard .id{position:absolute;left:19px;top:19px;display:flex;align-items:center;gap:10px}
+.ncard .id .logo{width:40px;height:40px;background:#fff;--bw:0}
+.ncard .id b{display:block;font:300 17px/1.3 var(--stack);color:#001d21;white-space:nowrap}
+.ncard .id span{display:block;margin-top:2px;font:500 13px/1.4 var(--manrope);color:#5f6f71;white-space:nowrap}
+.ncard .figs{position:absolute;left:19px;top:97px;width:240px;display:flex;gap:24px;white-space:nowrap}
+.ncard .figs span{display:block;font:500 12px/1.4 var(--manrope);color:#5c6466}
+.ncard .figs b{display:block;margin-top:4px;font:300 18px/1.2 var(--stack);letter-spacing:-.18px;color:var(--ink)}
+.ncard .ph{position:absolute;top:156px;width:63px;height:63px;border-radius:8px;overflow:hidden;background:#d9d9d9}
+.ncard .ph img{width:100%;height:100%;object-fit:cover}
+.ncard .ph.more::after{content:"";position:absolute;inset:0;background:#f7f7f7}
+.ncard .plus{position:absolute;left:251px;top:176px;font:300 20px/1.2 var(--stack);letter-spacing:-.2px;color:#001d21}
+.ncard .hr{position:absolute;left:-1px;top:239px;width:280px;height:1px;background:#e5e5e5}
+.ncard .ai-text{position:absolute;left:19px;top:259px;width:240px}
+.ncard .foot{position:absolute;left:19px;top:311px;width:240px;display:flex;gap:10px}
+.ncard .foot .btn{flex:1;height:44px;font:500 14px/20px var(--manrope)}
+.ncard .foot .call{width:44px;height:44px;border-radius:999px;border:1px solid rgba(30,44,67,.14);display:flex;align-items:center;justify-content:center;flex:none}
+.ncard .foot .call img{width:16px;height:16px}
+
+/* floating bottom */
+.dock{position:absolute;left:0;right:0;bottom:0;height:172px;padding:16px 16px 24px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:8;pointer-events:none}
+.dock::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(241,245,248,0) 35.235%,rgba(241,245,248,.8) 80.2%);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:none;
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 40%);mask:linear-gradient(180deg,transparent 0,#000 40%)}
+.dock > *{position:relative;pointer-events:auto}
+.mitra{width:60px;height:60px;border-radius:999px;border:1px solid #fff;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 93% 30%,rgba(201,222,253,.6) 15%,rgba(255,255,255,.6) 70%),#fff;
+  box-shadow:0 6.92px 16.15px rgba(31,95,191,.24),inset 0 -7px 14px #eaf1fc,inset 0 4px 4px #fff}
+.mitra img{width:24px;height:24px}
+.nav{width:100%;height:64px;padding:4px;display:flex;background:rgba(255,255,255,.8);border:1px solid #f1f5f9;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.nav button{flex:1;height:57px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0;border-radius:999px;font:500 12px/16px var(--geist);color:#475569}
+.nav button.on{background:#eaf1fc;color:var(--ink)}
+.nav img{width:24px;height:24px}
+.home.is-reveal .dock{transform:translateY(110%);opacity:0;transition-delay:0s}
+.dock{transition:transform .8s var(--out),opacity .4s;transition-delay:.55s}
+
+/* confetti canvas */
+#fx{position:absolute;inset:0;width:390px;height:844px;pointer-events:none;z-index:20}
+
+@media (prefers-reduced-motion:reduce){
+  .cloud,.v-badge .badge{animation:none}
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="phone" id="phone">
+
+    <!-- ═════════ HOME (under the intro) ═════════ -->
+    <section class="screen home gone" id="home" aria-label="Home">
+      <div class="scroller" id="scroller">
+        <div class="content">
+          <div class="sky"></div>
+          <div class="cloud c1"><img src="assets/cloud.png" alt=""></div>
+          <div class="cloud c2"><img src="assets/cloud.png" alt=""></div>
+
+          <header class="header rv from-top" style="--d:.15s">
+            <h2>Welcome!</h2>
+            <div class="actions">
+              <button class="icon-btn press" aria-label="Notifications"><img src="assets/bell.svg" alt=""></button>
+              <button class="icon-btn press" aria-label="Support"><img src="assets/headphones.svg" alt=""></button>
+              <button class="avatar press" aria-label="Profile"><img class="a1" src="assets/avatar-bg.png" alt=""><span class="a2"><img src="assets/avatar.png" alt=""></span></button>
+            </div>
+          </header>
+
+          <!-- static confetti from Figma -->
+          <i class="confetti-s" style="--i:0;left:55.46px;top:112.73px;width:8px;height:4px;background:#f2b94b;transform:rotate(-30deg)"></i>
+          <i class="confetti-s" style="--i:1;left:307.11px;top:131.72px;width:6px;height:10px;background:#5fbf85;transform:rotate(20deg)"></i>
+          <i class="confetti-s" style="--i:2;left:103.65px;top:194.58px;width:5px;height:9px;background:#7aa7f5;transform:rotate(-60deg)"></i>
+          <i class="confetti-s" style="--i:3;left:324.27px;top:215.6px;width:9px;height:4px;background:#f2b94b;transform:rotate(45deg)"></i>
+          <i class="confetti-s" style="--i:4;left:73.67px;top:250.12px;width:6px;height:6px;background:#e2775b;transform:rotate(-15deg)"></i>
+          <i class="confetti-s" style="--i:5;left:292.99px;top:92.46px;width:5px;height:8px;background:#7aa7f5;transform:rotate(-40deg)"></i>
+          <i class="confetti-s" style="--i:6;left:191.3px;top:106.45px;width:6px;height:4px;background:#5fbf85;transform:rotate(-10deg)"></i>
+
+                    <div class="hero-badge" id="heroBadge">
+            <div class="badge-body" id="badgeBody">
+              <button class="badge" id="badgeBtn" aria-label="Your BMR is 2. Tap to celebrate">
+                <span class="crop mono"><img src="assets/badge.png" alt=""></span>
+                <span class="crop color" id="badgeColor"><img src="assets/badge.png" alt=""></span>
+                <span class="shine"></span>
+              </button>
+              <div class="num"><b id="bmrNum">2</b><span>BMR</span></div>
+            </div>
+          </div>
+
+          <div class="caption" id="caption"><span id="captionText">Checking your GST returns</span></div>
+
+          <div class="hero-msg" id="heroMsg">
+            <span class="pill" id="riskPill">Low risk</span>
+            <h3 id="heroTitle">Great rank, Ratan Fabrics!</h3>
+          </div>
+
+          <div class="track rv" style="--d:.3s">
+            <img src="assets/track-card.svg" alt="">
+            <span class="kick">To stay on track</span>
+            <div class="row"><span class="dot"><img src="assets/wallet-money.svg" alt=""></span><span>Keep your credit utilisation low</span></div>
+          </div>
+          <button class="btn score-btn rv" style="--d:.38s">Score breakdown <img src="assets/caret-right.svg" alt=""></button>
+
+          <!-- Business at a glance -->
+          <h4 class="h-sec abs rv" style="--d:.48s;left:20px;top:505px">Business at a glance</h4>
+          <div class="rail glance-rail rv" style="--d:.54s">
+            <article class="gcard">
+              <div class="well"></div>
+              <div class="tagwrap"><div class="tg"><img class="notch" src="assets/tag-notch.svg" alt=""><span class="tag" style="font-family:var(--manrope);font-weight:600;color:#012f7f"><img src="assets/wallet-navy.svg" alt="">Revenue</span></div><img class="notch" src="assets/tag-notch.svg" alt=""></div>
+              <img class="abs" src="assets/rupee-coin.png" alt="" style="left:19px;top:-30px;width:70.875px;height:70px;object-fit:cover">
+              <div class="val">
+                <div style="display:flex;gap:8px;align-items:center"><span class="figure">₹4.2 crore</span><span class="delta" style="background:#e7f2ef;color:#0f6b60;font-family:var(--manrope)">↑ 12%</span></div>
+                <span class="sub">Last 12 months · from GST returns</span>
+              </div>
+              <p class="ai-text insight">Your sales usually dip in March. Plan your cash ahead.</p>
+              <button class="ghost press">See monthly sales</button>
+            </article>
+            <article class="gcard">
+              <div class="well"></div>
+              <div class="tagwrap"><div class="tg"><img class="notch" src="assets/tag-notch.svg" alt=""><span class="tag" style="font-family:var(--manrope);font-weight:500;color:#8a5219"><img src="assets/book-brown.svg" alt="">Bank Summary</span></div><img class="notch" src="assets/tag-notch.svg" alt=""></div>
+              <span class="abs" style="left:20px;top:5.31px;width:88.338px;height:35.69px"><img class="abs" src="assets/bank-shadow.svg" alt="" style="left:4.75%;top:.41%;right:2.61%;bottom:1.61%;width:auto;height:auto"></span>
+              <img class="abs" src="assets/bank.png" alt="" style="left:26.71px;top:-29px;width:67.831px;height:65.859px;object-fit:cover">
+              <div class="val" style="flex-direction:row;gap:49px">
+                <div style="width:81px;display:flex;flex-direction:column;gap:6px"><span class="figure">₹42 lakh</span><span class="sub">Received</span></div>
+                <div style="width:81px;display:flex;flex-direction:column;gap:6px"><span class="figure">₹39 lakh</span><span class="sub">Paid</span></div>
+              </div>
+              <p class="ai-text insight">Your biggest payment in November was ₹18 lakh, to Shah Yarns</p>
+              <button class="ghost press">See payments</button>
+            </article>
+            <article class="gcard">
+              <div class="well"></div>
+              <div class="tagwrap"><div class="tg"><img class="notch" src="assets/tag-notch.svg" alt=""><span class="tag" style="font-family:var(--geist);font-weight:500;color:#35421a"><img src="assets/book-olive.svg" alt="">Average balance</span></div><img class="notch" src="assets/tag-notch.svg" alt=""></div>
+              <span class="abs" style="left:19px;top:-30px;width:77px;height:70px;overflow:hidden"><img class="abs" src="assets/piggy.png" alt="" style="left:-15.68%;top:-19.42%;width:131.86%;height:133.07%;max-width:none"></span>
+              <div class="val">
+                <div style="display:flex;gap:8px;align-items:center"><span class="figure">₹6.1 lakh</span><span class="delta" style="background:#fbede3;color:#b5501a;font-family:var(--geist)">↓ 8%</span></div>
+                <span class="sub" style="white-space:nowrap">Last 6 months · from bank statements</span>
+              </div>
+              <p class="ai-text insight">Sales are up but cash is down. Buyers may be paying you later</p>
+              <button class="ghost press">See monthly balance</button>
+            </article>
+          </div>
+
+          <!-- To-dos -->
+          <section class="todos rv" style="--d:.6s">
+            <p class="ai-text" style="width:240px;background-image:linear-gradient(145.62deg,#1da290 0%,#1c55c2 91.265%)">To-dos by AI Mitra</p>
+            <p class="lead">2 tax deadlines are coming up. Missing them adds a fine or interest.</p>
+            <div class="stack">
+              <div class="tcard b2">
+                <div class="top"><span class="date"><b>15</b><span>DEC</span></span><span class="due">In 13 days</span></div>
+                <div class="tt"><b>Pay advance tax</b><span>3rd instalment · interest if late</span></div>
+              </div>
+              <div class="tcard b1">
+                <div class="top"><span class="date"><b>15</b><span>DEC</span></span><span class="due">In 13 days</span></div>
+                <div class="tt"><b>Pay advance tax</b><span>3rd instalment · interest if late</span></div>
+              </div>
+              <div class="tfront">
+                <div class="row"><span class="date"><b>6</b><span>DEC</span></span><div class="tt" style="width:191px"><b>File GSTR-1</b><span>Filing late adds a fine for every day</span></div></div>
+                <span class="due">Due in 4 days</span>
+                <div class="acts"><button class="btn sm">Send to CA <img src="assets/caret-right.svg" alt=""></button><button class="ghost press">Later</button></div>
+              </div>
+            </div>
+            <button class="viewall press">View all (3)</button>
+          </section>
+
+          <!-- Finance -->
+          <section class="finance rv" style="--d:.66s">
+            <div class="hill-art"><img class="b" src="assets/building.png" alt=""><img class="h" src="assets/finance-hill.svg" alt=""></div>
+            <div class="wash"><h4>Finance your business</h4></div>
+          </section>
+          <div class="rail fin-rail rv" style="--d:.7s">
+            <article class="fcard">
+              <span class="kind"><img src="assets/wallet-dark.svg" alt="">Subsidies</span>
+              <div class="amt"><span class="sub">Get assistance</span><span class="figure">Up to ₹12 crore</span></div>
+              <i class="hr"></i>
+              <div class="logos"><span class="st">
+                <span class="logo"><img class="cover" src="assets/logo-a-bg.png" alt=""><img class="la" src="assets/logo-a.png" alt=""></span>
+                <span class="logo"><img class="cover" src="assets/logo-a-bg.png" alt=""><img class="la" src="assets/logo-a.png" alt=""><img class="lm" src="assets/logo-a-mark.png" alt=""></span>
+                <span class="logo"><img class="cover" src="assets/logo-a-bg.png" alt=""><img class="la" src="assets/logo-a.png" alt=""></span>
+                <span class="logo"><img class="cover" src="assets/logo-a-bg.png" alt=""><img class="la" src="assets/logo-a.png" alt=""><img class="lm" src="assets/logo-a-mark.png" alt=""></span>
+              </span><em>+ 12</em></div>
+              <p class="proof">800+ businesses found subsidies<br>through OPL</p>
+              <button class="btn sm">See all subsidies <img src="assets/caret-right.svg" alt=""></button>
+            </article>
+            <article class="fcard">
+              <span class="kind"><img src="assets/wallet-dark.svg" alt="">Loans</span>
+              <div class="amt"><span class="sub">Borrow up to</span><span class="figure">Up to ₹12 lakhs</span></div>
+              <i class="hr"></i>
+              <div class="logos" style="gap:9px"><span class="st">
+                <span class="logo ring"><img class="lc" src="assets/logo-citi.png" alt=""></span>
+                <span class="logo ring"><img class="lc2" src="assets/logo-citi.png" alt=""><img class="cover" src="assets/logo-b-overlay.png" alt=""></span>
+                <span class="logo ring"><img class="lc" src="assets/logo-citi.png" alt=""></span>
+                <span class="logo ring"><img class="lc2" src="assets/logo-citi.png" alt=""><img class="cover" src="assets/logo-b-overlay.png" alt=""></span>
+              </span><em>+ 6</em></div>
+              <p class="proof">1200+ businesses applied for loans<br>through OPL</p>
+              <button class="btn sm">See all offers <img src="assets/caret-right.svg" alt=""></button>
+            </article>
+          </div>
+
+          <!-- Network -->
+          <section class="network rv" style="--d:.74s">
+            <p class="lbl">Your Network</p>
+            <h4>1240 textile businesses in Gujarat are on OPL</h4>
+            <div class="peers"><span class="st">
+              <span class="logo ring"><img class="cover" src="assets/logo-net-1.png" alt=""></span>
+              <span class="logo ring"><img class="cover" src="assets/logo-net-3.svg" alt=""></span>
+              <span class="logo ring"><img class="ln" src="assets/logo-net-2.png" alt=""></span>
+              <span class="logo ring"><img class="cover" src="assets/logo-net-4.svg" alt=""></span>
+            </span><p>14 could be buyers or suppliers for you</p></div>
+          </section>
+          <div class="rail net-rail rv" style="--d:.78s">
+            <article class="ncard">
+              <div class="well"></div>
+              <div class="id"><span class="logo"><img class="cover" src="assets/logo-net-1.png" alt=""></span><div><b>Vijay Shirts</b><span>Kolkata, India</span></div></div>
+              <div class="figs"><div><span>Experience</span><b>9+ years</b></div><div><span style="color:#5f6f71">Industry</span><b style="color:#001d21">Textile - Shirts</b></div></div>
+              <span class="ph" style="left:19px"><img src="assets/prod-1.png" alt=""></span>
+              <span class="ph" style="left:90px"><img src="assets/prod-2.png" alt=""></span>
+              <span class="ph" style="left:161px"><img src="assets/prod-3.png" alt=""></span>
+              <span class="ph more" style="left:232px"><img src="assets/prod-4.png" alt=""></span>
+              <span class="plus">+4</span>
+              <i class="hr"></i>
+              <p class="ai-text">Buys cotton poplin regularly. There unit is located 40km from your unit.</p>
+              <div class="foot"><button class="btn"><img src="assets/user-plus.svg" alt="">Connect</button><button class="call press" aria-label="Call"><img src="assets/chat-call.svg" alt=""></button></div>
+            </article>
+            <article class="ncard">
+              <div class="well"></div>
+              <div class="id"><span class="logo"><img class="ln" src="assets/logo-net-2.png" alt=""></span><div><b>Cheap Jack</b><span>Hyderabad, India</span></div></div>
+              <div class="figs"><div><span>Experience</span><b>9+ years</b></div><div><span style="color:#5f6f71">Industry</span><b style="color:#001d21">Textile - Shirts</b></div></div>
+              <span class="ph" style="left:19px"><img src="assets/prod-5.png" alt=""></span>
+              <span class="ph" style="left:90px"><img src="assets/prod-6.png" alt=""></span>
+              <span class="ph" style="left:161px"><img src="assets/prod-7.png" alt=""></span>
+              <span class="ph more" style="left:232px"><img src="assets/prod-4.png" alt=""></span>
+              <span class="plus">+4</span>
+              <i class="hr"></i>
+              <p class="ai-text">Buys cotton poplin regularly. There unit is located 40km from your unit.</p>
+              <div class="foot"><button class="btn"><img src="assets/user-plus.svg" alt="">Connect</button><button class="call press" aria-label="Call"><img src="assets/chat-call.svg" alt=""></button></div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="status"><time>9:41</time><span class="icons"><img src="assets/sb-signal.svg" width="17" height="17" alt=""><img src="assets/sb-wifi.svg" width="17" height="17" alt=""><img src="assets/sb-battery.svg" width="22" height="22" alt=""></span></div>
+      <div class="hint" id="hint">Tap to continue</div>
+
+      <div class="dock">
+        <button class="mitra press" aria-label="Ask AI Mitra"><img src="assets/ai-mitra.svg" alt=""></button>
+        <nav class="nav" aria-label="Primary">
+          <button class="on press"><img src="assets/nav-home.svg" alt="">Home</button>
+          <button class="press"><img src="assets/nav-shop.svg" alt="">Business</button>
+          <button class="press"><img src="assets/nav-moneybag.svg" alt="">Finance</button>
+          <button class="press"><img src="assets/nav-grow.svg" alt="">Grow</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ═════════ INTRO ═════════ -->
+    <section class="screen intro" id="intro" aria-label="What is BMR">
+      <div class="sky"></div>
+      <div class="cloud c1"><img src="assets/cloud.png" alt=""></div>
+      <div class="cloud c2"><img src="assets/cloud.png" alt=""></div>
+      <div class="status"><time>9:41</time><span class="icons"><img src="assets/sb-signal.svg" width="17" height="17" alt=""><img src="assets/sb-wifi.svg" width="17" height="17" alt=""><img src="assets/sb-battery.svg" width="22" height="22" alt=""></span></div>
+      <div class="progress" id="progress"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+      <button class="skip" id="skip">Skip</button>
+
+      <!-- 1 -->
+      <div class="slide" data-i="0">
+        <div class="v-badge">
+          <div class="badge-in" style="position:absolute;inset:0">
+            <div class="badge" id="introBadge">
+              <span class="crop"><img src="assets/badge.png" alt=""></span>
+              <span class="shine"></span>
+              <span class="word">BMR</span>
+            </div>
+          </div>
+          <span class="chip">Bharat MSME Rank</span>
+        </div>
+        <div class="copy">
+          <span class="eyebrow">What is BMR?</span>
+          <h1>A CIBIL score for your business</h1>
+          <p>Your Bharat MSME Rank (BMR) shows how financially healthy your business is.</p>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="slide" data-i="1">
+        <div class="v-scale card">
+          <div class="top"><span>BMR scale</span><span class="pill" style="background:#e1f3f1;color:#2c8a47">1 is the best</span></div>
+          <div class="zones">
+            <div class="zone z1"><div class="nums"><span class="tile best" style="--i:0">1</span><span class="tile" style="--i:1">2</span><span class="tile" style="--i:2">3</span></div><span class="lbl" style="color:#1b8047">1 · Low risk</span></div>
+            <div class="zone z2"><div class="nums"><span class="tile" style="--i:3">4</span><span class="tile" style="--i:4">5</span><span class="tile" style="--i:5">6</span><span class="tile" style="--i:6">7</span></div><span class="lbl" style="color:#a8650a">Moderate</span></div>
+            <div class="zone z3"><div class="nums"><span class="tile" style="--i:7">8</span><span class="tile" style="--i:8">9</span><span class="tile" style="--i:9">10</span></div><span class="lbl" style="color:#b5432a">High · 10</span></div>
+          </div>
+          <div class="dir"><span style="color:#1b8047">← Stronger</span><i></i><span style="color:#b5432a">Needs work →</span></div>
+        </div>
+        <div class="copy">
+          <span class="eyebrow">Understanding your rank</span>
+          <h1>The closer to 1, the better</h1>
+          <p>Unlike CIBIL, a lower number is stronger here.</p>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="slide" data-i="2">
+        <div class="v-benefits card">
+          <div class="benefit" style="--i:0"><span class="art"><img src="assets/bank.png" alt="" style="width:38px;height:36.895px;object-fit:cover"></span><span class="t"><b>Easier loans</b><span>Lenders check your rank first</span></span></div>
+          <div class="rule"></div>
+          <div class="benefit" style="--i:1"><span class="art"><img src="assets/building.png" alt="" style="width:38px;height:30.411px;object-fit:cover"></span><span class="t"><b>Better interest rates</b><span>Low risk can mean a lower rate</span></span></div>
+          <div class="rule"></div>
+          <div class="benefit" style="--i:2"><span class="art"><span style="display:flex">
+            <span class="logo" style="width:26px;height:26px;margin-right:-10px;--bw:.813px"><img class="cover" src="assets/logo-a-bg.png" alt=""><img class="la" src="assets/logo-a.png" alt=""></span>
+            <span class="logo ring" style="width:26px;height:26px;--bw:.813px"><img class="lc" src="assets/logo-citi.png" alt=""></span>
+          </span></span><span class="t"><b>More trust</b><span>Buyers and suppliers can rely on you</span></span></div>
+        </div>
+        <div class="copy">
+          <span class="eyebrow">Why it matters</span>
+          <h1>A better rank opens more doors</h1>
+          <p>Lenders and other businesses look at your rank before they work with you.</p>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="slide" data-i="3">
+        <div class="v-sources">
+          <span>Your rank comes from</span>
+          <div class="sources">
+            <div class="source" style="--i:0"><span class="ic"><img src="assets/book-blue.svg" alt=""></span><b>GST returns</b></div>
+            <div class="source" style="--i:1"><span class="ic"><img src="assets/book-blue.svg" alt=""></span><b>Income tax returns</b></div>
+            <div class="source" style="--i:2"><span class="ic"><img src="assets/wallet-blue.svg" alt=""></span><b>Bank statements</b></div>
+            <div class="source" style="--i:3"><span class="ic"><img src="assets/wallet-blue.svg" alt=""></span><b>Credit bureau</b></div>
+          </div>
+        </div>
+        <div class="copy">
+          <span class="eyebrow">Your rank can change</span>
+          <h1>Your rank is in your hands</h1>
+          <p>It updates every month. We’ll show you what to do to keep or improve it.</p>
+        </div>
+      </div>
+
+      <button class="btn cta" id="cta"><span class="sheen"></span><span class="label" id="ctaLabel">Next</span><img src="assets/caret-right.svg" alt=""></button>
+    </section>
+
+    <canvas id="fx" width="390" height="844"></canvas>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button id="restartIntro">Restart intro<kbd>I</kbd></button>
+  <button id="replayReveal">Replay BMR reveal<kbd>R</kbd></button>
+  <button id="soundToggle">Sound on<kbd>M</kbd></button>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = $('#stage'), intro = $('#intro'), home = $('#home'), scroller = $('#scroller');
+  const slides = [...document.querySelectorAll('.slide')];
+  const bars = [...document.querySelectorAll('#progress span')];
+  const cta = $('#cta'), ctaLabel = $('#ctaLabel'), skip = $('#skip');
+
+  /* ── fit the 390×844 device to the window ── */
+  function fit() {
+    const small = innerWidth <= 500;
+    const s = small ? Math.min(innerWidth / 390, innerHeight / 844)
+                    : Math.min(1, (innerHeight - 48) / 844, (innerWidth - 32) / 390);
+    stage.style.transform = `scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ── run tokens so replays cancel in-flight sequences ── */
+  let run = 0;
+  const wait = (ms, id) => new Promise((res, rej) => setTimeout(() => id === run ? res() : rej('x'), reduce ? Math.min(ms, 60) : ms));
+
+  /* ═════════ INTRO ═════════ */
+  let idx = 0;
+  function goTo(i) {
+    idx = i;
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.classList.toggle('past', k < i);
+    });
+    bars.forEach((b, k) => b.classList.toggle('on', k <= i));
+    skip.classList.toggle('gone', i === 3);
+    const next = i === 3 ? 'Discover my BMR' : 'Next';
+    if (ctaLabel.textContent !== next) {
+      ctaLabel.classList.add('swap');
+      setTimeout(() => { ctaLabel.textContent = next; ctaLabel.classList.remove('swap'); }, 180);
+    }
+    cta.classList.remove('shine');
+    if (i === 3) requestAnimationFrame(() => cta.classList.add('shine'));
+    if (i === 0) shineSoon($('#introBadge'), 900);
+    if (i === 1) sweepScale();
+  }
+  function shineSoon(el, delay) {
+    el.classList.remove('shining');
+    setTimeout(() => { void el.offsetWidth; el.classList.add('shining'); }, delay);
+  }
+  // Intro 2: a pass from 10 down to 1, landing on the best tile
+  let sweepT = [];
+  function sweepScale() {
+    sweepT.forEach(clearTimeout); sweepT = [];
+    const tiles = [...slides[1].querySelectorAll('.tile')];
+    tiles.forEach(t => t.classList.remove('hop', 'ring'));
+    if (reduce) return;
+    tiles.slice().reverse().forEach((t, k) => {
+      sweepT.push(setTimeout(() => { if (idx !== 1) return; t.classList.remove('hop'); void t.offsetWidth; t.classList.add(k === 9 ? 'ring' : 'hop'); }, 1150 + k * 70));
+    });
+  }
+  // keep intro badge shining every few seconds while visible
+  setInterval(() => { if (idx === 0 && !intro.classList.contains('gone')) shineSoon($('#introBadge'), 0); }, 5200);
+
+  cta.addEventListener('click', () => { sound.unlock(); idx < 3 ? goTo(idx + 1) : startReveal(true); });
+  skip.addEventListener('click', () => goTo(3));
+
+  // swipe between intro slides
+  let sx = null;
+  intro.addEventListener('pointerdown', e => { sx = e.clientX; });
+  intro.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = (e.clientX - sx) / (stage.getBoundingClientRect().width / 390); sx = null;
+    if (dx < -45 && idx < 3) goTo(idx + 1);
+    else if (dx > 45 && idx > 0) goTo(idx - 1);
+  });
+
+  /* ═════════ CONFETTI ═════════ */
+  const cv = $('#fx'), ctx = cv.getContext('2d');
+  const dpr = Math.min(devicePixelRatio || 1, 2.5);
+  cv.width = 390 * dpr; cv.height = 844 * dpr; ctx.scale(dpr, dpr);
+  const COLORS = ['#f2b94b', '#5fbf85', '#7aa7f5', '#e2775b'];
+  let bits = [], raf = 0, last = 0;
+  function emit(x, y, n, { spread = Math.PI * 2, angle = -Math.PI / 2, speed = [5, 13], gravity = .32 } = {}) {
+    if (reduce) return;
+    for (let k = 0; k < n; k++) {
+      const a = angle + (Math.random() - .5) * spread, v = speed[0] + Math.random() * (speed[1] - speed[0]);
+      const sq = Math.random() < .25;
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: gravity,
+        w: sq ? 6 : 4 + Math.random() * 6, h: sq ? 6 : 4 + Math.random() * 5,
+        r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, t: Math.random() * 6.28, vt: .08 + Math.random() * .18,
+        c: COLORS[(Math.random() * 4) | 0], life: 1 });
+    }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    const dt = Math.min(2.5, (now - last) / 16.67); last = now;
+    ctx.clearRect(0, 0, 390, 844);
+    bits = bits.filter(b => b.y < 880 && b.life > 0);
+    for (const b of bits) {
+      b.vx *= Math.pow(.975, dt); b.vy = b.vy * Math.pow(.975, dt) + b.g * dt;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; b.t += b.vt * dt;
+      if (b.vy > 0) b.life -= .0045 * dt;
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.6));
+      ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.scale(1, Math.cos(b.t));
+      ctx.fillStyle = b.c; ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 1.5) : ctx.rect(-b.w / 2, -b.h / 2, b.w, b.h);
+      ctx.fill(); ctx.restore();
+    }
+    raf = bits.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) ctx.clearRect(0, 0, 390, 844);
+  }
+  function celebrate(cx, cy) {
+    emit(cx, cy, 90, { speed: [6, 15] });
+    setTimeout(() => {
+      emit(-6, 640, 45, { angle: -Math.PI / 2 + .55, spread: .55, speed: [14, 21], gravity: .36 });
+      emit(396, 640, 45, { angle: -Math.PI / 2 - .55, spread: .55, speed: [14, 21], gravity: .36 });
+    }, 140);
+  }
+
+
+  /* ═════════ SOUND · soft synthesised sitar + tanpura ═════════ */
+  const sound = (() => {
+    let ac = null, out = null, on = true; const cache = new Map();
+    const SA = 277.18; // C♯ — the usual sitar tonic
+    const hz = st => SA * Math.pow(2, st / 12);
+    function unlock() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        ac = new AC();
+        const master = ac.createGain(); master.gain.value = .16;
+        const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+        // small hall: generated stereo impulse
+        const verb = ac.createConvolver(), len = ac.sampleRate * 2.6, ir = ac.createBuffer(2, len, ac.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+        verb.buffer = ir;
+        const wet = ac.createGain(); wet.gain.value = .24;
+        out = ac.createGain(); out.connect(master); out.connect(verb); verb.connect(wet); wet.connect(master);
+        master.connect(comp); comp.connect(ac.destination);
+      }
+      if (ac.state === 'suspended') ac.resume();
+    }
+    // Karplus–Strong string with a jawari-style buzz (sitar's bright, buzzing bridge)
+    function pluckBuf(f, dur, { decay = .9965, bright = .55, buzz = .32 } = {}) {
+      const key = [f.toFixed(2), dur, decay, bright, buzz].join();
+      if (cache.has(key)) return cache.get(key);
+      const sr = ac.sampleRate, N = Math.max(2, Math.round(sr / f)), L = Math.floor(sr * dur);
+      const buf = ac.createBuffer(1, L, sr), y = buf.getChannelData(0), ring = new Float32Array(N);
+      let prev = 0; for (let i = 0; i < N; i++) { const n = Math.random() * 2 - 1; prev = bright * n + (1 - bright) * prev; ring[i] = prev; }
+      let j = 0, lp = 0;
+      for (let i = 0; i < L; i++) {
+        const a = ring[j], b = ring[(j + 1) % N]; y[i] = a;
+        ring[j] = decay * .5 * (a + b); j = (j + 1) % N;
+      }
+      let peak = 0;
+      for (let i = 0; i < L; i++) {
+        const x = y[i]; lp += .08 * (x - lp);
+        const hi = x - lp; // buzz lives in the upper partials
+        y[i] = x + buzz * Math.tanh(hi * 6) * .35;
+        peak = Math.max(peak, Math.abs(y[i]));
+      }
+      const fade = Math.floor(sr * .08);
+      for (let i = 0; i < L; i++) { y[i] /= peak || 1; if (i > L - fade) y[i] *= (L - i) / fade; }
+      cache.set(key, buf); return buf;
+    }
+    function pluck(st, { at = 0, gain = .2, dur = 2.2, glideFrom = null, glideMs = 260, pan = 0, opts } = {}) {
+      if (!on || !ac) return;
+      const t = ac.currentTime + at, src = ac.createBufferSource(), g = ac.createGain(), pn = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      src.buffer = pluckBuf(hz(st), dur, opts);
+      if (glideFrom !== null) { // meend: bend up into the note
+        src.playbackRate.setValueAtTime(Math.pow(2, (glideFrom - st) / 12), t);
+        src.playbackRate.setTargetAtTime(1, t + .04, glideMs / 3000);
+      }
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .006);
+      src.connect(g);
+      if (pn) { pn.pan.value = pan; g.connect(pn); pn.connect(out); } else g.connect(out);
+      src.start(t);
+    }
+    const soft = { decay: .9985, bright: .35, buzz: .2 };
+    return {
+      unlock,
+      get on() { return on; },
+      toggle() { on = !on; return on; },
+      // tanpura bed under the countdown: Pa · Sa · Sa · low Sa
+      drone() { [[-5, 0], [0, .55], [0, 1.1], [-12, 1.65]].forEach(([st, at], k) => pluck(st - 12, { at, gain: .1, dur: 4, pan: k % 2 ? .25 : -.25, opts: soft })); },
+      // countdown 9 → 2 climbs Raag Bhupali: low Ga, Pa, Dha, Sa, Re, Ga, Pa, Dha
+      tick(k) { const notes = [-8, -5, -3, 0, 2, 4, 7, 9]; pluck(notes[k], { gain: .1 + k * .014, dur: 1.6, pan: (k % 2 ? .12 : -.12), opts: { decay: .996, bright: .42, buzz: .22 } }); },
+      // landing: meend from Dha up to high Sa, chikari flick, sympathetic shimmer
+      land() {
+        pluck(12, { gain: .3, dur: 3.4, glideFrom: 9, glideMs: 320, opts: { decay: .9982, bright: .5, buzz: .3 } });
+        pluck(0, { at: .02, gain: .16, dur: 3.4, opts: soft });
+        pluck(24, { at: .34, gain: .07, dur: .9, pan: .3 }); pluck(24, { at: .44, gain: .05, dur: .9, pan: .3 });
+        [16, 19, 24, 28].forEach((st, k) => pluck(st, { at: .5 + k * .09, gain: .035, dur: 2.4, pan: k % 2 ? .35 : -.35, opts: soft }));
+      },
+      tap() { pluck(12, { gain: .22, dur: 2, glideFrom: 11, glideMs: 160 }); pluck(19, { at: .08, gain: .06, dur: 1.6, opts: soft }); }
+    };
+  })();
+
+  /* ═════════ REVEAL → HOME ═════════ */
+  const badgeBody = $('#badgeBody'), num = $('#bmrNum'), badgeColor = $('#badgeColor'), badgeBtn = $('#badgeBtn');
+  const caption = $('#caption'), capText = $('#captionText'), pill = $('#riskPill'), title = $('#heroTitle'), hint = $('#hint');
+  // colour rises bottom-up with a feathered edge as the rank improves: 11 → none, 1 → full
+  const setFill = n => badgeColor.style.setProperty('--p', (n > 10 ? -36 : n <= 1 ? 140 : (10 - n) / 9 * 100 - 12) + '%');
+  const SOURCES = ['Checking your GST returns', 'Checking income tax returns', 'Checking bank statements', 'Checking credit bureau'];
+  let holdSkip = null;
+
+  function setCaption(t) {
+    capText.classList.add('swap');
+    setTimeout(() => { capText.textContent = t; capText.classList.remove('swap'); }, 150);
+  }
+  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  function enterRevealState() {
+    home.classList.remove('gone');
+    home.classList.add('instant', 'is-reveal');
+    scroller.scrollTop = 0;
+    num.textContent = '10';
+    badgeColor.classList.remove('settle'); setFill(11); badgeBtn.classList.remove('shining');
+    badgeBody.className = 'badge-body pre';
+    pill.className = 'pill pre'; title.className = 'pre';
+    caption.classList.remove('on'); hint.classList.remove('on');
+    void home.offsetWidth;
+    home.classList.remove('instant');
+  }
+
+  async function startReveal(fromIntro) {
+    const id = ++run;
+    bits = [];
+    enterRevealState();
+    try {
+      if (fromIntro) { intro.classList.add('leaving'); await wait(420, id); }
+      else intro.classList.add('gone');
+      // 1 · badge lands, large and centred
+      badgeBody.className = 'badge-body enter';
+      sound.drone();
+      capText.textContent = SOURCES[0]; caption.classList.add('on');
+      await wait(fromIntro ? 200 : 100, id);
+      intro.classList.add('gone'); intro.classList.remove('leaving');
+      await wait(520, id);
+      // 2 · countdown 10 → 2, easing out like a dial settling
+      const steps = [9, 8, 7, 6, 5, 4, 3, 2], gaps = [95, 105, 120, 140, 165, 200, 250, 330];
+      for (let k = 0; k < steps.length; k++) {
+        num.textContent = steps[k]; restart(num, 'tick'); sound.tick(k);
+        setFill(steps[k]);
+        if (k === 1) setCaption(SOURCES[1]); if (k === 3) setCaption(SOURCES[2]); if (k === 5) setCaption(SOURCES[3]);
+        await wait(gaps[k], id);
+      }
+      // 3 · landing: stamp, flash, confetti, message
+      caption.classList.remove('on');
+      restart(badgeBody, 'stamp'); badgeBody.classList.remove('enter');
+      badgeColor.classList.add('settle'); setFill(1);
+      restart(badgeBtn, 'shining');
+      celebrate(195, 370); sound.land();
+      navigator.vibrate && navigator.userActivation?.hasBeenActive && navigator.vibrate([12, 40, 18]);
+      pill.className = 'pill enter'; title.className = 'enter';
+      await wait(1300, id);
+      hint.classList.add('on');
+      await Promise.race([wait(1500, id), new Promise(r => holdSkip = r)]);
+      if (id !== run) return;
+      holdSkip = null;
+      // 4 · expand into the homepage
+      hint.classList.remove('on');
+      home.classList.remove('is-reveal');
+      await wait(1000, id);
+      shineSoon($('#badgeBtn'), 0);
+    } catch (e) { /* cancelled by a replay */ }
+  }
+  home.addEventListener('click', () => { if (holdSkip && home.classList.contains('is-reveal')) holdSkip(); });
+
+  // Delight on the homepage: tap the badge to celebrate again
+  $('#badgeBtn').addEventListener('click', () => {
+    if (home.classList.contains('is-reveal')) return;
+    restart(badgeBody, 'stamp');
+    const r = $('#heroBadge').getBoundingClientRect(), p = $('#phone').getBoundingClientRect(), k = p.width / 390;
+    emit((r.left + r.width / 2 - p.left) / k, (r.top + r.height / 2 - p.top) / k, 46, { speed: [4, 10] });
+    sound.unlock(); sound.tap();
+    navigator.vibrate && navigator.vibrate(10);
+  });
+
+  const homeStatus = home.querySelector('.status');
+  scroller.addEventListener('scroll', () => homeStatus.classList.toggle('solid', scroller.scrollTop > 40), { passive: true });
+
+  // nav: move the active pill on tap
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+
+  /* ── presenter controls ── */
+  function restartIntro() {
+    ++run; bits = []; holdSkip = null;
+    home.classList.add('gone'); home.classList.remove('is-reveal');
+    intro.classList.remove('gone', 'leaving');
+    slides.forEach(s => s.classList.remove('active', 'past'));
+    requestAnimationFrame(() => goTo(0));
+  }
+  $('#restartIntro').addEventListener('click', restartIntro);
+  $('#replayReveal').addEventListener('click', () => { sound.unlock(); startReveal(false); });
+  const soundBtn = $('#soundToggle');
+  const toggleSound = () => { sound.unlock(); soundBtn.firstChild.textContent = sound.toggle() ? 'Sound on' : 'Sound off'; };
+  soundBtn.addEventListener('click', toggleSound);
+  addEventListener('keydown', e => {
+    if (e.key === 'r' || e.key === 'R') { sound.unlock(); startReveal(false); }
+    if (e.key === 'm' || e.key === 'M') toggleSound();
+    if (e.key === 'ArrowRight') sound.unlock();
+    if (e.key === 'i' || e.key === 'I') restartIntro();
+    if (!intro.classList.contains('gone')) {
+      if (e.key === 'ArrowRight') idx < 3 ? goTo(idx + 1) : startReveal(true);
+      if (e.key === 'ArrowLeft' && idx > 0) goTo(idx - 1);
+    }
+  });
+
+  // deep links for presenting a specific state: #home, #reveal, #intro-2
+  const h = location.hash;
+  if (h === '#home') { intro.classList.add('gone'); home.classList.remove('gone'); }
+  else if (h === '#reveal') startReveal(false);
+  else goTo(Math.max(0, Math.min(3, (parseInt(h.replace('#intro-', ''), 10) || 1) - 1)));
+})();
+</script>
+</body>
+</html>
